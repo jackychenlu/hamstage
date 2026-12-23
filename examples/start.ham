@@ -1,0 +1,8 @@
+cast Ham as ham
+cast Toast as toast
+
+set forest
+Ham enters left to 35%
+Toast enters right to 65%
+Ham: Which way is the picnic?
+Toast (sad): We are the picnic.

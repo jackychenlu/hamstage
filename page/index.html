@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hamstage</title>
+<style>
+:root {
+  --green: #1f352b; --green-2: #2a4739; --green-3: #3b604e; --pink: #fbe3dc; --pink-2: #f2c9c0; --ham: #ef8f97;
+  --mustard: #f2b632; --ink: #2b1a1f; --cream: #f6f0df; --red: #b3202f;
+  --sans: "Trebuchet MS", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "WenQuanYi Zen Hei", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK TC", "WenQuanYi Zen Hei Mono", monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--green); color: var(--cream); font: 16px/1.5 var(--sans) }
+button, select, input { font: inherit; color: inherit }
+button, select, .file { background: var(--green-2); border: 2px solid var(--green-3); border-radius: 9px; padding: 6px 13px; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center }
+.file { position: relative }
+button:hover, select:hover, .file:hover { border-color: var(--mustard) }
+:focus-visible, .file:focus-within { outline: 3px solid var(--mustard); outline-offset: 2px }
+button.main { background: var(--mustard); border-color: var(--mustard); color: var(--ink); font-weight: 700 }
+button:disabled { opacity: .5; cursor: default }
+header, main, footer { max-width: 1420px; margin: 0 auto; padding: 0 20px }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-top: 14px; padding-bottom: 14px }
+header canvas { width: 60px; height: 60px }
+h1 { margin: 0; font-size: 30px; line-height: 1; letter-spacing: -.02em }
+header p { margin: 4px 0 0; color: #c9d6c6 }
+header .tools { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px }
+main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start }
+.script { background: var(--pink); color: var(--ink); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; height: min(720px, calc(100vh - 120px)); min-height: 420px }
+.edit { position: relative; flex: 1; display: flex; min-height: 0; overflow: hidden }
+.gutter { flex: none; width: 46px; overflow: hidden; background: var(--pink-2); text-align: right; font: 14px/24px var(--mono); padding: 12px 0 40px; user-select: none }
+.gutter div { height: 24px; padding-right: 9px; color: #7a5a58 }
+.gutter .bad { background: var(--red); color: #fff; font-weight: 700 }
+.lines { position: relative; flex: 1; min-width: 0; overflow: hidden }
+#now { position: absolute; left: 0; right: 0; height: 24px; background: #f7cf74; opacity: 0 }
+textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; border: 0; background: transparent; color: var(--ink); font: 14px/24px var(--mono); padding: 12px; white-space: pre; overflow: auto; tab-size: 2 }
+textarea:focus-visible { outline: 3px solid var(--mustard); outline-offset: -3px }
+#errors { margin: 0; padding: 0; list-style: none; max-height: 34%; overflow: auto; flex: none }
+#errors li { border-top: 2px solid var(--red); background: #fff4f0 }
+#errors button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 8px 12px; cursor: pointer; font-size: 15px }
+#errors button:focus-visible { outline: 3px solid var(--red); outline-offset: -3px }
+#errors b { color: var(--red); margin-right: 6px }
+#stage { display: block; width: auto; height: auto; max-width: 100%; max-height: 62vh; margin: 0 auto; border-radius: 12px; background: #0c060a; cursor: pointer }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 }
+.bar label { display: inline-flex; gap: 7px; align-items: center; min-height: 40px }
+.bar input { accent-color: var(--mustard); width: 18px; height: 18px }
+#clock { font: 15px var(--mono); min-width: 104px }
+.bar .right { margin-left: auto }
+.time { background: var(--green-2); border-radius: 12px; padding: 10px 12px }
+#seek { width: 100%; margin: 0; accent-color: var(--mustard); height: 26px }
+.row { display: grid; grid-template-columns: 76px 1fr; align-items: center; height: 28px }
+.row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: #c9d6c6 }
+.lane { position: relative; height: 22px; background: #243d31; border-radius: 5px; overflow: hidden }
+.lane button { position: absolute; top: 0; height: 22px; min-height: 0; min-width: 6px; padding: 0 5px; border: 0; border-right: 2px solid #243d31; border-radius: 5px; font-size: 12px; line-height: 22px; display: block; text-align: left; white-space: nowrap; overflow: hidden; background: var(--ham); color: var(--ink) }
+.lane button.say { background: var(--cream) }
+.lane button.camera { background: #8fc3bd }
+.lane button.other { background: var(--mustard) }
+.scrub { display: grid; grid-template-columns: 76px 1fr }
+.scrub input { grid-column: 2 }
+#film { min-height: 26px; margin: 10px 0 0; color: #c9d6c6 }
+#film a { color: var(--mustard); font-weight: 700 }
+footer { padding-top: 26px; padding-bottom: 50px }
+h2 { font-size: 21px; margin: 0 0 10px }
+.sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 0 32px; margin: 0 }
+.sheet div { padding: 9px 0; border-top: 1px solid var(--green-3) }
+.sheet dt { font: 14px/1.6 var(--mono); color: #ffd98a; overflow-wrap: anywhere }
+.sheet dd { margin: 2px 0 0; color: #dbe4d6 }
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr) }
+  .show { order: -1 }
+  .script { height: 480px }
+  header .tools { margin-left: 0 }
+}
+</style>
+</head>
+<body>
+<header>
+  <canvas id="logo" width="180" height="180" aria-hidden="true"></canvas>
+  <div><h1>hamstage</h1><p data-t="tagline"></p></div>
+  <div class="tools">
+    <select id="examples" data-label="examples"></select>
+    <label class="file"><span data-t="open"></span><input id="open" type="file" accept=".ham,.txt,text/plain" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+    <button id="save" data-t="save"></button>
+    <button id="lang"></button>
+  </div>
+</header>
+<main>
+  <section class="script" data-label="script">
+    <div class="edit">
+      <div class="gutter" id="gutter" aria-hidden="true"></div>
+      <div class="lines"><div id="now"></div><textarea id="script" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" data-label="script"></textarea></div>
+    </div>
+    <ul id="errors" aria-live="polite"></ul>
+  </section>
+  <section class="show" data-label="preview">
+    <canvas id="stage"></canvas>
+    <div class="bar">
+      <button id="play" class="main"></button>
+      <span id="clock"></span>
+      <label><input type="checkbox" id="sound" checked><span data-t="sound"></span></label>
+      <label><input type="checkbox" id="click"><span data-t="click"></span></label>
+      <button id="export" class="right" data-t="export"></button>
+    </div>
+    <div class="time">
+      <div class="scrub"><input id="seek" type="range" min="0" step="0.01" value="0" data-label="seek"></div>
+      <div id="lanes"></div>
+    </div>
+    <p id="film" role="status"></p>
+  </section>
+</main>
+<footer>
+  <h2 data-t="sheet"></h2>
+  <dl class="sheet" id="sheet"></dl>
+</footer>
+<!-- script -->
+</body>
+</html>

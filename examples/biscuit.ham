@@ -1,0 +1,37 @@
+title The last biscuit
+cast Ham as ham
+cast Egg as egg
+cast Pickle as pickle
+
+set kitchen
+Ham enters at 25%
+fade out 0s
+fade in 1s
+
+Ham (happy): One biscuit left. Nobody is looking.
+Egg enters right to 72%
+& camera on Egg zoom 1.6 in 1.2s
+Egg (angry): I am looking.
+sound drumroll
+& camera wide in 1.5s
+Ham walks to Egg in 1.5s
+Ham (calm): We could share it like adults.
+& Ham does nod
+Egg: You ate the last adult.
+
+# Two things at once: put & in front
+sound boom
+& camera shake 0.8s
+& Ham does hop
+& Egg does hop
+Ham (shocked): What was that?!
+& camera on Ham zoom 2.4 in 0.3s
+
+camera wide in 0.6s
+Pickle enters left to 24%
+Pickle (happy): Lovely biscuit, thank you.
+Egg does faint
+& sound womp
+Pickle: Was it anybody's?
+cue biscuit-gone
+fade out 1.5s

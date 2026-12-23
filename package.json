@@ -1,0 +1,26 @@
+{
+  "name": "hamstage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cutscenes written as plain text: play them in a web game, or export an MP4.",
+  "license": "MIT",
+  "exports": "./src/index.js",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@napi-rs/webcodecs": "^1.5.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.3.0"
+  }
+}
