@@ -15,6 +15,11 @@ export const TEXT = {
     silent: 'This browser can\'t encode sound, so the film will be silent.',
     none: 'This browser can\'t make a film of this size. A current Chrome, Edge, Safari or Firefox on a computer usually can.',
     replace: 'Replace your script with this one? Your changes will be lost.', yes: 'Replace it', no: 'Keep mine',
+    look: 'Add an actor picture', set: 'Add a set picture',
+    artTip: 'Use your own art in the preview and the film. PNG with a see-through background works best for actors, drawn facing right. Pictures stay in this browser.',
+    addedLook: (name) => `Added. Write it in the script: cast Rex as ${name}`, addedSet: (name) => `Added. Write it in the script: set ${name}`,
+    notKept: 'It is too big for this browser to remember, so add it again next time.', notPicture: (file) => `${file} is not a picture this browser can read.`,
+    remove: (name) => `Remove ${name}`,
     sheet: 'Everything you can write',
     rows: [
       ['cast Ham as ham', `Gives an actor a name and a look: ${list(LOOKS)}.`],
@@ -48,6 +53,11 @@ export const TEXT = {
     silent: '這個瀏覽器不能壓縮聲音，影片會沒有聲音。',
     none: '這個瀏覽器做不出這個尺寸的影片。電腦上新版的 Chrome、Edge、Safari 或 Firefox 通常可以。',
     replace: '要換成這份劇本嗎？你改過的內容會不見。', yes: '換掉', no: '留著我的',
+    look: '加演員圖片', set: '加布景圖片',
+    artTip: '預覽和影片都能用你自己的圖。演員最好用透明背景的 PNG，畫成面向右邊。圖片只留在這個瀏覽器裡。',
+    addedLook: (name) => `加好了，在劇本裡寫：cast 小騎士 as ${name}`, addedSet: (name) => `加好了，在劇本裡寫：set ${name}`,
+    notKept: '圖太大，這個瀏覽器記不住，下次要再加一次。', notPicture: (file) => `這個瀏覽器讀不了「${file}」這張圖。`,
+    remove: (name) => `移除 ${name}`,
     sheet: '所有寫法',
     rows: [
       ['cast Ham as ham', `給演員名字和造型：${list(LOOKS)}。名字可以用中文。`],

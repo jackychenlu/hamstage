@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { JSDOM, VirtualConsole } from 'jsdom'
 import { makePage } from '../build.mjs'
+import { nameOf } from '../page/art.js'
 import { clock, createCanvas, encoders } from './browser.js'
+import { loadImage } from '@napi-rs/canvas'
 
 const html = await makePage()
 
@@ -22,6 +24,17 @@ function open({ lang = 'en-US', kept = {}, codecs = () => true } = {}) {
         this.real ??= createCanvas(this.width, this.height)
         if (this.real.width !== this.width || this.real.height !== this.height) Object.assign(this.real, { width: this.width, height: this.height })
         return this.real.getContext('2d')
+      }
+      w.HTMLCanvasElement.prototype.toDataURL = function () { return this.real.toDataURL('image/png') }
+      w.createImageBitmap = async (blob, { resizeWidth, resizeHeight } = {}) => {
+        const image = await loadImage(Buffer.from(await new Promise((done) => {
+          const reader = new w.FileReader()
+          reader.onload = () => done(reader.result)
+          reader.readAsArrayBuffer(blob)
+        })))
+        const canvas = createCanvas(resizeWidth ?? image.width, resizeHeight ?? image.height)
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
+        return canvas
       }
       encoders(codecs, w)
       w.OffscreenCanvas = function (width, height) { return createCanvas(width, height) }
@@ -145,6 +158,67 @@ test('exports a film named after the scene, and can be stopped', async () => {
   page.$('export').click()
   await page.until('film', /stopped/)
   assert.deepEqual(page.errors, [])
+})
+
+/** A picture file of one color. */
+function painted(page, name, color, width = 100, height = 200) {
+  const canvas = createCanvas(width, height)
+  const c = canvas.getContext('2d')
+  c.fillStyle = color
+  c.fillRect(0, 0, width, height)
+  return new page.window.File([canvas.toBuffer('image/png')], name, { type: 'image/png' })
+}
+async function give(page, id, ...files) {
+  Object.defineProperty(page.$(id), 'files', { value: files, configurable: true })
+  page.$(id).dispatchEvent(new page.window.Event('change'))
+  await new Promise((r) => setTimeout(r, 150))
+}
+const pixel = (page, x, y) => [...page.$('stage').real.getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3)
+
+test('your own pictures play, survive a reload, and can be taken away', async () => {
+  const script = 'size 320x180\ncast Rex as my-knight\nset castle\nRex enters at 50%\nwait 2s'
+  const page = open()
+  await page.type(script)
+  assert.equal(page.$('errors').children.length, 2)
+  await give(page, 'looks', painted(page, 'My Knight.PNG', '#ff0000'))
+  assert.match(page.text('artNote'), /cast Rex as my-knight/)
+  await give(page, 'sets', painted(page, 'castle.png', '#0000ff', 4000, 2250))
+  assert.equal(page.$('errors').children.length, 0)
+  const looks = (p) => { p.$('seek').value = 1; p.$('seek').dispatchEvent(new p.window.Event('input')); return [pixel(p, 160, 130), pixel(p, 20, 20)] }
+  assert.deepEqual(looks(page), [[255, 0, 0], [0, 0, 255]])
+  await give(page, 'looks', new page.window.File(['no'], 'notes.txt'))
+  assert.match(page.text('artNote'), /notes\.txt is not a picture/)
+
+  const art = page.window.localStorage.getItem('hamstage art')
+  assert.equal(JSON.parse(art).length, 2)
+  const later = open({ kept: { script, art } })
+  await new Promise((r) => setTimeout(r, 200))
+  assert.equal(later.$('errors').children.length, 0)
+  assert.deepEqual(looks(later), [[255, 0, 0], [0, 0, 255]])
+  later.$('art').querySelector('button').click()
+  assert.match(later.text('errors'), /my-knight/)
+  assert.equal(JSON.parse(later.window.localStorage.getItem('hamstage art')).length, 1)
+  assert.deepEqual([...page.errors, ...later.errors], [])
+
+  for (const bad of ['{', '5', '[{"kind":"__proto__","name":"x"}]', '[{"kind":"looks","name":"x","data":"data:image/png;base64,AAAA"}]']) {
+    const broken = open({ kept: { art: bad } })
+    await new Promise((r) => setTimeout(r, 30))
+    assert.equal(broken.$('art').children.length, 0)
+    assert.deepEqual(broken.errors, [])
+  }
+})
+
+test('the film uses your own pictures too', async () => {
+  const page = open()
+  await give(page, 'looks', painted(page, 'rex.png', '#ff0000'))
+  await page.type('size 320x180\ncast Rex as rex\nRex enters at 50%\nwait 0.5s')
+  page.$('export').click()
+  await page.until('film', /ready/)
+  assert.deepEqual(page.errors, [])
+})
+
+test('file names become words a script can use', () => {
+  assert.deepEqual(['knight.PNG', 'My Castle (2).png', '小騎士 v2.webp', '!!.png', 'a.b.png'].map(nameOf), ['knight', 'my-castle-2', '小騎士-v2', 'picture', 'a-b'])
 })
 
 test('a browser without the encoders says what will happen', async () => {
