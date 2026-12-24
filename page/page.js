@@ -1,4 +1,5 @@
 import { Player, canExport, draw, exportMp4, readScript, stateAt } from '../src/index.js'
+import { Art } from './art.js'
 import { TEXT } from './text.js'
 import start from '../examples/start.ham'
 import biscuit from '../examples/biscuit.ham'
@@ -8,7 +9,7 @@ const EXAMPLES = { biscuit, moon, start }
 const $ = (id) => document.getElementById(id)
 const store = {
   get: (k) => { try { return localStorage.getItem(`hamstage ${k}`) } catch { return null } },
-  set: (k, v) => { try { localStorage.setItem(`hamstage ${k}`, v) } catch { /* private window: nothing is kept */ } },
+  set: (k, v) => { try { localStorage.setItem(`hamstage ${k}`, v); return true } catch { return false /* private window, or no room */ } },
 }
 
 let lang = store.get('lang') ?? (navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en')
@@ -18,10 +19,13 @@ let t = TEXT[lang]
 const box = $('script')
 box.value = store.get('script') ?? (lang === 'zh' ? moon : biscuit)
 
-const read = () => readScript(box.value, { lang })
+const art = new Art(store)
+const read = () => readScript(box.value, { lang, looks: art.names('looks'), sets: art.names('sets') })
 show = read()
 const player = new Player($('stage'), show, {
   get click() { return $('click').checked },
+  looks: art.looks,
+  sets: art.sets,
   onFrame: follow,
   onEnd: () => controls(),
 })
@@ -193,7 +197,7 @@ $('export').onclick = async () => {
   $('export').textContent = t.cancel
   try {
     const name = `${fileName()}.mp4`
-    const { blob } = await exportMp4(show, { signal: job.signal, onProgress: (p) => message(t.making(Math.floor(p * 100))) })
+    const { blob } = await exportMp4(show, { looks: art.looks, sets: art.sets, signal: job.signal, onProgress: (p) => message(t.making(Math.floor(p * 100))) })
     if (film) URL.revokeObjectURL(film)
     film = saveFile(blob, name)
     const again = document.createElement('a')
@@ -235,6 +239,45 @@ $('open').onchange = async () => {
   if (file) replace(await file.text())
 }
 
+// ---- Your own pictures ----
+
+function pictures() {
+  $('art').replaceChildren(...['looks', 'sets'].flatMap((kind) => art.names(kind).map((name) => {
+    const b = Object.assign(document.createElement('button'), { textContent: `${kind === 'looks' ? `cast … as ${name}` : `set ${name}`} ×`, title: t.remove(name) })
+    b.setAttribute('aria-label', t.remove(name))
+    b.onclick = () => {
+      art.remove(kind, name)
+      $('artNote').textContent = ''
+      pictures()
+      again()
+    }
+    return b
+  })))
+}
+/** Reads the script again and keeps the moment on screen. */
+function again() {
+  const { time } = player
+  check()
+  player.seek(time)
+  controls()
+}
+for (const kind of ['looks', 'sets']) {
+  $(kind).onchange = async () => {
+    const files = [...$(kind).files]
+    $(kind).value = ''
+    for (const file of files) {
+      try {
+        const { name, kept } = await art.add(kind, file)
+        $('artNote').textContent = (kind === 'looks' ? t.addedLook : t.addedSet)(name) + (kept ? '' : ` ${t.notKept}`)
+      } catch {
+        $('artNote').textContent = t.notPicture(file.name)
+      }
+    }
+    pictures()
+    again()
+  }
+}
+
 // ---- Words on the page ----
 
 function words() {
@@ -255,6 +298,7 @@ $('lang').onclick = () => {
   lang = lang === 'zh' ? 'en' : 'zh'
   store.set('lang', lang)
   words()
+  pictures()
   check()
 }
 
@@ -265,7 +309,16 @@ $('lang').onclick = () => {
 words()
 check()
 // Opens on a moment with something in it, not on an empty stage.
-{
+function opening() {
   const line = show.clips.find((c) => c.type === 'say')
   if (line) player.seek(line.start + line.talk)
 }
+opening()
+// Pictures from last time take a moment to read. Until then, lines that use them are marked.
+const untouched = box.value
+art.restore().then((n) => {
+  if (!n) return
+  pictures()
+  again()
+  if (box.value === untouched && !player.playing) opening()
+})

@@ -33,6 +33,8 @@ Then open http://localhost:8080. `npm run build` makes `dist/index.html`, the wh
 
 Put the cursor on a line to see that moment. A line with a mistake is marked, with a hint about what you may have meant, and the rest still plays.
 
+**Add an actor picture** and **Add a set picture** put your own art in the preview and in the film. `My Knight.png` becomes `cast Rex as my-knight`. Draw actors facing right, on a see-through background. The pictures stay in that browser and are not part of the saved script; in your game you pass them in by the same names, as shown [below](#play-it-in-your-game).
+
 ## What you can write
 
 Lines happen one after another. Put `&` in front to start a line together with the one above.
@@ -118,7 +120,7 @@ The whole film is kept in memory while it is made, so very long ones may not fit
 | Scripts | Every error message, on the right line | |
 | Playing | The same picture for the same time in any order, cues, clicks, skipping, frame rates | |
 | Films | Real H.264, VP9, AAC and Opus encoders in Node. FFmpeg decodes the MP4, frames match the scene and sound is within 0.05 s | Exporting in a real Chrome, Edge, Safari or Firefox |
-| Editor | Used by a script in jsdom | Its layout in a real browser, on a computer or a phone |
+| Editor | Used by a script in jsdom, your own pictures included | Its layout in a real browser, on a computer or a phone |
 | Look and feel | Pictures of scenes were looked at | No person has tried the visuals, sound or feel by hand |
 
 `npm test` runs all of it. The film tests are skipped without `ffmpeg` and `ffprobe`.
