@@ -18,6 +18,7 @@ export class Art {
 
   /** Adds a picture file. Resolves to { name, kept }; kept is false when the browser had no room to remember it. */
   async add(kind, file) {
+    await this.ready // or the pictures from last time would be missing from the list that is written
     const full = await createImageBitmap(file)
     const scale = Math.min(1, LONGEST[kind] / Math.max(full.width, full.height))
     const size = [full.width, full.height].map((n) => Math.max(1, Math.round(n * scale)))
@@ -43,7 +44,8 @@ export class Art {
   save() { return this.store.set('art', JSON.stringify(this.kept)) }
 
   /** Brings back what was kept. Something unreadable is left out. */
-  async restore() {
+  restore() { return (this.ready = this.#read()) }
+  async #read() {
     let all = []
     try { all = JSON.parse(this.store.get('art') ?? '[]') } catch { /* not ours, or cut short */ }
     for (const { kind, name, data } of Array.isArray(all) ? all : []) {
