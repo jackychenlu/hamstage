@@ -1,10 +1,23 @@
-# hamstage
+<div align="center">
 
-[繁體中文](README.zh-TW.md)
+<h1>hamstage 🎭</h1>
 
-Write a cutscene as plain text. Watch it while you type. Play it in your web game, or export an MP4.
+<p align="center">
+  <img src="https://img.shields.io/badge/dependencies-none-e8a1a8?style=for-the-badge" alt="dependencies: none">
+  <img src="https://img.shields.io/badge/exports-MP4-f2b632?style=for-the-badge" alt="exports: MP4">
+  <img src="https://img.shields.io/badge/node-22%2B-339933?style=for-the-badge" alt="node: 22+">
+  <img src="https://img.shields.io/badge/license-MIT-234238?style=for-the-badge" alt="license: MIT">
+</p>
+
+<h3>English | <a href="README.zh-TW.md">繁體中文</a></h3>
+
+Write a cutscene as <b>plain text</b>. Watch it while you type. Play it in your web game, or export an MP4.
+
+<br>
 
 ![A script on the left, and the scene it makes on the right](docs/hamstage.gif)
+
+</div>
 
 ```
 cast Ham as ham
@@ -20,11 +33,35 @@ Egg (angry): I am looking.
 
 It has no dependencies, no audio files and no images. The actors, sets and sounds are all drawn and worked out in code.
 
-## Open the editor
+## Features 🎯
 
-You need Node 22 or newer.
+- [x] **One line, one thing that happens.** Put `&` in front to start it together with the line above
+- [x] **Six actors, four sets, six sounds** built in, or bring your own by name
+- [x] **Moods, moves and camera:** angry, faint, zoom, shake, fade
+- [x] **Cues** tell your game that a moment has come, even when the player skips
+- [x] **Mistakes are marked on their line**, with a hint, and the rest still plays
+- [x] **MP4 export in the browser**, frame by frame, with nothing uploaded
+- [x] **Any language** in names and words
 
-```
+## The editor 📺
+
+![The editor: the script with the current line marked, the scene, and a timeline for each actor, the camera and the stage](docs/editor.png)
+
+The highlighted line is the moment you see. Below the picture, each actor, the camera and the stage have a row of their own, so you can see what overlaps.
+
+## Requirements 📦
+
+| | Needed for |
+| :-- | :-- |
+| Node 22 or newer | The editor and the tests |
+| A browser with WebCodecs | Exporting a film. [This table](#export-a-film-) says which |
+| `ffmpeg` and `ffprobe` | Only for the film tests |
+
+## Quick start 🚀
+
+```shell
+git clone https://github.com/jackychenlu/hamstage.git
+cd hamstage
 npm install
 npm run dev
 ```
@@ -33,9 +70,9 @@ Then open http://localhost:8080. `npm run build` makes `dist/index.html`, the wh
 
 Put the cursor on a line to see that moment. A line with a mistake is marked, with a hint about what you may have meant, and the rest still plays.
 
-**Add an actor picture** and **Add a set picture** put your own art in the preview and in the film. `My Knight.png` becomes `cast Rex as my-knight`. Draw actors facing right, on a see-through background. The pictures stay in that browser and are not part of the saved script; in your game you pass them in by the same names, as shown [below](#play-it-in-your-game).
+**Add an actor picture** and **Add a set picture** put your own art in the preview and in the film. `My Knight.png` becomes `cast Rex as my-knight`. Draw actors facing right, on a see-through background. The pictures stay in that browser and are not part of the saved script; in your game you pass them in by the same names, as shown [below](#play-it-in-your-game-).
 
-## What you can write
+## What you can write ✍️
 
 Lines happen one after another. Put `&` in front to start a line together with the one above.
 
@@ -56,7 +93,22 @@ Lines happen one after another. Put `&` in front to start a line together with t
 
 `title My scene` names the scene, `size 720x1280` sets its shape, and a line that starts with `#` is a note. Names and words can be in any language.
 
-## Play it in your game
+## How it works 🧭
+
+```mermaid
+flowchart LR
+    A["Script<br>plain text"] --> B["Show<br>who does what, when"]
+    B --> C["stateAt(show, 12.5)<br>everything at that second"]
+    C --> D["draw()<br>one picture"]
+    D --> E["Editor preview"]
+    D --> F["Player in your game"]
+    D --> G["MP4, frame by frame"]
+    B -. "cue open-door" .-> H["Your game's code"]
+```
+
+The picture depends only on the script and the time. That is why you can jump to any line, and why the film shows exactly what the preview did.
+
+## Play it in your game 🎮
 
 Copy `src` into your project.
 
@@ -90,7 +142,7 @@ Other options are `muted`, `audio` (your own AudioContext), `resize: false`, `bu
 
 The picture depends only on the script and the time, so `stateAt(show, 12.5)` and `draw(ctx, show, state)` also work without a player.
 
-## Export a film
+## Export a film 🎬
 
 Use the button in the editor, or:
 
@@ -113,20 +165,32 @@ This is what [MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_AP
 
 The whole film is kept in memory while it is made, so very long ones may not fit.
 
-## What was checked, and what wasn't
+## What was checked, and what wasn't ✅
 
 | Part | Checked | Not checked |
 | :-- | :-- | :-- |
 | Scripts | Every error message, on the right line | |
 | Playing | The same picture for the same time in any order, cues, clicks, skipping, frame rates | |
 | Films | Real H.264, VP9, AAC and Opus encoders in Node. FFmpeg decodes the MP4, frames match the scene and sound is within 0.05 s | Exporting in a real Chrome, Edge, Safari or Firefox |
-| Editor | Used by a script in jsdom, your own pictures included | Its layout in a real browser, on a computer or a phone |
+| Editor | Used by a script in jsdom, your own pictures included. It opens and draws in headless Chromium 158 on Linux, where the picture above was taken | Other browsers, and phones |
 | Look and feel | Pictures of scenes were looked at | No person has tried the visuals, sound or feel by hand |
 
 `npm test` runs all of it. The film tests are skipped without `ffmpeg` and `ffprobe`.
 
-## What it is not
+## Questions 🤔
 
-It is 2D, plays in a straight line and stays small. There are no choices or branches. Use Ink or Yarn Spinner for those, and play a scene from here at the moments that need one.
+### ❓ The film has no sound
 
-MIT licensed.
+Your browser can't make the sound track. The table under [Export a film](#export-a-film-) lists what each one can do, and the editor says so before you start.
+
+### ❓ Can the player choose between two answers?
+
+No. hamstage is 2D, plays in a straight line and stays small. Use Ink or Yarn Spinner for choices and branches, and play a scene from here at the moments that need one.
+
+### ❓ My picture does not show up in the game
+
+Pictures that you add in the editor stay in that browser. In the game, pass them in under the same name with `looks` or `sets`.
+
+## License 📝
+
+MIT, see [LICENSE](LICENSE).
