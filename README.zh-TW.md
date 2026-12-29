@@ -66,7 +66,7 @@ npm install
 npm run dev
 ```
 
-接著打開 http://localhost:8080。`npm run build` 會產生 `dist/index.html`，整個編輯器就這一個檔案。
+接著打開 <http://localhost:8080>。`npm run build` 會產生 `dist/index.html`，整個編輯器就這一個檔案。
 
 游標放在哪一行，畫面就跳到那一刻。寫錯的那行會標紅，並猜你想寫什麼，其他行照樣能播。
 
